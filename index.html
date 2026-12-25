@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>烟火诗意工作室</title>
+<meta name="description" content="元素炼成、星河节拍、萤火迷宫……十三款带着小创意的休闲游戏，打开即玩">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+img{display:block}
+body{background:var(--bg);color:var(--fg);font-family:var(--font-body)}
+a{text-decoration:none;color:inherit}
+
+/* ── 动效背景层：fixed 全幅，装饰元素由模板 CSS 塑形 ── */
+.bg-fx{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+
+/* ── 头部导航 ── */
+.hd{display:flex;align-items:center;justify-content:space-between;max-width:1080px;margin:0 auto;padding:18px 24px}
+.brand{font-family:var(--font-display);font-weight:800;font-size:1.05rem;color:var(--fg);letter-spacing:.04em}
+.hd nav{display:flex;gap:18px;font-size:.85rem;flex-wrap:wrap}
+.hd nav a{color:var(--muted)}
+.hd nav a:hover{color:var(--accent)}
+.hd nav a[aria-current="page"]{color:var(--accent);font-weight:700}
+
+/* ── 落地页 hero ── */
+.hero{max-width:1080px;margin:0 auto;padding:72px 24px 56px;text-align:center}
+.hero h1{font-family:var(--font-display);font-size:clamp(2rem,5vw,3.4rem);font-weight:900;letter-spacing:.03em;
+  background:linear-gradient(92deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.tagline{margin-top:14px;color:var(--muted);font-size:1.02rem}
+.hero-chips{margin-top:20px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.chip{padding:5px 14px;border:1px solid var(--chip-bd);border-radius:999px;font-size:.8rem;color:var(--fg);background:var(--card-bg)}
+.chip:hover{border-color:var(--accent);color:var(--accent)}
+.hero-cta{display:inline-block;margin-top:26px;padding:10px 30px;border-radius:var(--cta-radius);font-weight:700;font-size:.92rem;color:var(--btn-fg);
+  background:linear-gradient(92deg,var(--accent),var(--accent2));box-shadow:var(--cta-shadow);transition:transform .15s}
+.hero-cta:hover{transform:translateY(-2px)}
+
+/* ── 子页 hero / 正文 ── */
+.page-hero{max-width:1080px;margin:0 auto;padding:56px 24px 26px;text-align:center}
+.page-hero h1{font-family:var(--font-display);font-size:clamp(1.7rem,4vw,2.6rem);font-weight:900;
+  background:linear-gradient(92deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.page-body{max-width:860px;margin:0 auto;padding:12px 24px 46px}
+.prose p{color:var(--fg);font-size:.98rem;line-height:1.9;white-space:pre-wrap;margin-bottom:14px}
+.ab-meta{color:var(--muted)!important;font-size:.9rem!important}
+.prose .hero-cta{margin-top:8px}
+
+/* ── 联系卡片 ── */
+.contact-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-bottom:26px}
+.contact-card{display:flex;flex-direction:column;gap:4px;padding:18px 20px;border:1px solid var(--card-bd);border-radius:var(--card-radius);
+  background:var(--card-bg);transition:border-color .2s,transform .2s}
+.contact-card:hover{border-color:var(--accent);transform:translateY(-2px)}
+.cc-label{font-size:.72rem;font-weight:800;letter-spacing:.08em;color:var(--accent);text-transform:uppercase}
+.cc-value{font-size:.95rem;font-weight:700;color:var(--fg);word-break:break-all}
+.cc-hint{font-size:.75rem;color:var(--muted)}
+.ct-note{margin-top:14px;font-size:.8rem;color:var(--muted)}
+
+/* ── 游戏网格（列数由 --site-cols 驱动，窄屏自动降列） ── */
+.games{max-width:1080px;margin:0 auto;padding:30px 24px 44px}
+.games h2,.about h2{font-family:var(--font-display);font-size:1.2rem;letter-spacing:.06em;color:var(--accent);margin-bottom:18px}
+.grid{display:grid;grid-template-columns:repeat(var(--site-cols,3),1fr);gap:20px}
+@media (max-width:960px){.grid{grid-template-columns:repeat(min(var(--site-cols),2),1fr)}}
+@media (max-width:600px){.grid{grid-template-columns:1fr}}
+.card{border:1px solid var(--card-bd);border-radius:var(--card-radius);overflow:hidden;background:var(--card-bg);transition:border-color .2s,transform .2s,box-shadow .2s}
+.card:hover{border-color:var(--card-hover-bd);transform:translateY(-3px);box-shadow:var(--card-shadow)}
+.card[data-featured="1"]{border-color:var(--accent)}
+.cv-wrap{position:relative;overflow:hidden;height:156px;background:var(--cv-bg)}
+.cv{width:100%;height:100%;object-fit:cover}
+.cv-fb{display:none;width:100%;height:100%;align-items:center;justify-content:center}
+.cv-fb span{font-size:3rem;color:rgba(255,255,255,.92);text-shadow:0 2px 8px rgba(0,0,0,.3)}
+.feat{position:absolute;top:10px;right:10px;z-index:2;font-size:.72rem;font-weight:700;letter-spacing:.05em;
+  background:linear-gradient(92deg,var(--accent),var(--accent2));color:var(--feat-fg);border-radius:var(--feat-radius);padding:3px 10px}
+.g-body{padding:14px 16px 16px}
+.g-name{font-size:1.02rem;font-weight:800;color:var(--fg)}
+.g-blurb{margin-top:6px;font-size:.82rem;color:var(--muted);min-height:2.2em}
+.g-actions{margin-top:12px;display:flex;gap:8px}
+.btn-play{flex:1;text-align:center;padding:8px 0;border-radius:var(--cta-radius);font-size:.85rem;font-weight:700;color:var(--btn-fg);
+  background:linear-gradient(92deg,var(--accent),var(--accent2))}
+.btn-play:hover{filter:brightness(1.1)}
+.btn-open{padding:8px 12px;border-radius:var(--cta-radius);font-size:.8rem;color:var(--muted);border:1px solid var(--card-bd)}
+.btn-open:hover{border-color:var(--accent);color:var(--accent)}
+
+/* ── 页脚 ── */
+.ft{max-width:1080px;margin:0 auto;padding:26px 24px 40px;border-top:1px solid var(--ft-bd);text-align:center;color:var(--muted);font-size:.82rem;display:flex;flex-direction:column;gap:6px}
+.ft a{color:var(--muted)}.ft a:hover{color:var(--accent)}
+.ft a[aria-current="page"]{color:var(--accent);font-weight:700}
+.ft-links span{margin:0 8px}
+.empty-note{color:var(--muted);font-size:.9rem}
+
+/* ── 试玩弹层 ── */
+#ov{display:none;position:fixed;inset:0;z-index:99;background:var(--ov-bg);flex-direction:column;align-items:center;justify-content:center;padding:2vh 2vw}
+.ov-bar{display:flex;align-items:center;gap:14px;width:min(960px,96vw);padding:8px 4px;color:#fff;font-size:.9rem}
+.ov-bar span{font-weight:700;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ov-bar a{color:#ddd;font-size:.8rem}
+#ov-close{background:none;border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:6px;width:28px;height:28px;font-size:1.1rem;cursor:pointer}
+#ov-fr{width:min(960px,96vw);height:min(72vh,640px);border:0;border-radius:12px;background:#000}
+
+/* ── 关于页：正文 + 站点一览 ── */
+.about-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(200px,1fr);gap:28px;align-items:start}
+@media (max-width:720px){.about-grid{grid-template-columns:1fr}}
+.facts{display:flex;flex-direction:column;gap:10px}
+.fx{display:flex;flex-direction:column;gap:2px;padding:14px 16px;border:1px solid var(--card-bd);border-radius:var(--card-radius);background:var(--card-bg)}
+.fx-num{font-family:var(--font-display);font-size:2rem;font-weight:900;line-height:1;color:var(--accent)}
+.fx-text{font-size:.95rem;font-weight:700;color:var(--fg);word-break:break-all}
+.fx-label{font-size:.72rem;font-weight:700;letter-spacing:.08em;color:var(--muted)}
+
+/* ── 通用小交互：封面悬停放大、按钮扫光（纯 CSS） ── */
+.cv-wrap .cv,.cv-wrap .cv-fb{transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.card:hover .cv,.card:hover .cv-fb{transform:scale(1.05)}
+.hero-cta{position:relative;overflow:hidden}
+.hero-cta::after{content:'';position:absolute;top:0;bottom:0;left:-70%;width:40%;
+  background:linear-gradient(100deg,rgba(255,255,255,0),rgba(255,255,255,.42),rgba(255,255,255,0));transform:skewX(-18deg);transition:left .55s ease}
+.hero-cta:hover::after{left:125%}
+
+/* ── 动效统一开关：系统「减弱动态效果」时全部静止 ── */
+@media (prefers-reduced-motion: reduce){
+  .bg-fx *,.bg-fx{animation:none!important;transition:none!important}
+  .cv-wrap .cv,.cv-wrap .cv-fb,.card:hover .cv,.card:hover .cv-fb{transform:none!important;transition:none!important}
+  .hero-cta::after{display:none}
+}
+
+.tpl-arcade{--bg:#0b0a12;--fg:#e9e7f5;--muted:#9d97b8;--card-bg:#16131f;--card-bd:#2a2438;--card-hover-bd:#a78bfa;
+  --card-shadow:0 8px 28px rgba(167,139,250,.22);--cv-bg:#221d30;--chip-bd:rgba(167,139,250,.45);
+  --accent:#a78bfa;--accent2:#f0abfc;--btn-fg:#0b0a12;--feat-fg:#160f22;--feat-radius:6px;
+  --cta-radius:10px;--cta-shadow:0 0 24px rgba(167,139,250,.45);--card-radius:14px;--ft-bd:#221d30;
+  --ov-bg:rgba(4,3,10,.85);--font-display:ui-monospace,'Courier New',monospace;--font-body:system-ui,-apple-system,'Segoe UI',sans-serif}
+.tpl-arcade .hd,.tpl-arcade .hero,.tpl-arcade .games,.tpl-arcade .page-hero,.tpl-arcade .page-body,.tpl-arcade .ft{position:relative}
+body.tpl-arcade::before{content:'';position:fixed;inset:0;z-index:-2;background:
+  repeating-linear-gradient(0deg,transparent 0 39px,rgba(255,255,255,.025) 39px 40px),
+  repeating-linear-gradient(90deg,transparent 0 39px,rgba(255,255,255,.025) 39px 40px)}
+.bg-orb{position:absolute;width:44vmax;height:44vmax;border-radius:50%;filter:blur(90px);opacity:.16}
+.bg-orb.o1{background:#a78bfa;top:-18%;left:-10%;animation:orb1 26s ease-in-out infinite alternate}
+.bg-orb.o2{background:#f0abfc;bottom:-22%;right:-8%;animation:orb2 32s ease-in-out infinite alternate}
+.bg-orb.o3{background:#5eead4;top:30%;left:55%;width:30vmax;height:30vmax;animation:orb3 38s ease-in-out infinite alternate}
+@keyframes orb1{to{transform:translate(14vw,10vh) scale(1.15)}}
+@keyframes orb2{to{transform:translate(-12vw,-8vh) scale(.9)}}
+@keyframes orb3{to{transform:translate(-16vw,12vh)}}
+</style>
+</head>
+<body style="--site-cols:3" class="tpl-arcade">
+<div class="bg-fx" aria-hidden="true"><span class="bg-orb o1"></span><span class="bg-orb o2"></span><span class="bg-orb o3"></span></div>
+<header class="hd"><a class="brand" href="#top">烟火诗意工作室</a><nav aria-label="站点导航"><a href="#games">全部游戏</a><a href="about.html">关于我们</a></nav></header><section class="hero" id="top"><h1>烟火诗意工作室</h1><p class="tagline">元素炼成、星河节拍、萤火迷宫……十三款带着小创意的休闲游戏，打开即玩</p><div class="hero-chips"><a class="chip" href="games/game-2f56728e/index.html" target="_blank" rel="noopener">元素炼成</a><a class="chip" href="games/game-a393d4ca/index.html" target="_blank" rel="noopener">星河节拍</a></div><a class="hero-cta" href="#games">浏览游戏</a></section><section class="games" id="games"><h2>全部游戏</h2><div class="grid"><article class="card" data-featured="1"><div class="cv-wrap"><img class="cv" src="covers/game-2f56728e.jpg" alt="元素炼成 封面" onerror="this.style.display='none';var fb=this.nextElementSibling;if(fb)fb.style.display='flex'"><div class="cv-fb" style="background:linear-gradient(135deg,hsl(209,70%,38%),hsl(249,72%,52%))"><span>元</span></div><span class="feat">推荐</span></div><div class="g-body"><h3 class="g-name">元素炼成</h3><p class="g-blurb">滑动合成元素，从氢炼到贤者之石，图鉴等你集齐</p><div class="g-actions"><a class="btn-play" href="games/game-2f56728e/index.html" data-play="1">开始游戏</a><a class="btn-open" href="games/game-2f56728e/index.html" target="_blank" rel="noopener">新窗口</a></div></div></article><article class="card" data-featured="1"><div class="cv-wrap"><img class="cv" src="covers/game-a393d4ca.jpg" alt="星河节拍 封面" onerror="this.style.display='none';var fb=this.nextElementSibling;if(fb)fb.style.display='flex'"><div class="cv-fb" style="background:linear-gradient(135deg,hsl(263,70%,38%),hsl(303,72%,52%))"><span>星</span></div><span class="feat">推荐</span></div><div class="g-body"><h3 class="g-name">星河节拍</h3><p class="g-blurb">星星压线时敲响五声音阶，旋律由你亲手敲出来</p><div class="g-actions"><a class="btn-play" href="games/game-a393d4ca/index.html" data-play="1">开始游戏</a><a class="btn-open" href="games/game-a393d4ca/index.html" target="_blank" rel="noopener">新窗口</a></div></div></article><article class="card"><div class="cv-wrap"><img class="cv" src="covers/game-afbb7a2a.jpg" alt="萤火消消 封面" onerror="this.style.display='none';var fb=this.nextElementSibling;if(fb)fb.style.display='flex'"><div class="cv-fb" style="background:linear-gradient(135deg,hsl(127,70%,38%),hsl(167,72%,52%))"><span>萤</span></div></div><div class="g-body"><h3 class="g-name">萤火消消</h3><p class="g-blurb">点亮成群的萤火虫，提灯照亮整个夏夜</p><div class="g-actions"><a class="btn-play" href="games/game-afbb7a2a/index.html" data-play="1">开始游戏</a><a class="btn-open" href="games/game-afbb7a2a/index.html" target="_blank" rel="noopener">新窗口</a></div></div></article><article class="card"><div class="cv-wrap"><img class="cv" src="covers/game-5a8e9b33.jpg" alt="星云合成 封面" onerror="this.style.display='none';var fb=this.nextElementSibling;if(fb)fb.style.display='flex'"><div class="cv-fb" style="background:linear-gradient(135deg,hsl(202,70%,38%),hsl(242,72%,52%))"><span>星</span></div></div><div class="g-body"><h3 class="g-name">星云合成</h3><p class="g-blurb">星尘一路合成黑洞，解锁你的宇宙图鉴</p><div class="g-actions"><a class="btn-play" href="games/game-5a8e9b33/index.html" data-play="1">开始游戏</a><a class="btn-open" href="games/game-5a8e9b33/index.html" target="_blank" rel="noopener">新窗口</a></div></div></article><article class="card"><div class="cv-wrap"><img class="cv" src="covers/game-6531f48e.jpg" alt="竹林灵蛇 封面" onerror="this.style.display='none';var fb=this.nextElementSibling;if(fb)fb.style.display='flex'"><div class="cv-fb" style="background:linear-gradient(135deg,hsl(32,70%,38%),hsl(72,72%,52%))"><span>竹</span></div></div><div class="g-body"><h3 class="g-name">竹林灵蛇</h3><p class="g-blurb">吃竹笋、饮灵露，捡到灵符还能穿过自己</p><div class="g-actions"><a class="btn-play" href="games/game-6531f48e/index.html" data-play="1">开始游戏</a><a class="btn-open" href="games/game-6531f48e/index.html" target="_blank" rel="noopener">新窗口</a></div></div></article><article class="card"><div class="cv-wrap"><img class="cv" src="covers/game-2b2d687e.jpg" alt="星图配对 封面" onerror="this.style.display='none';var fb=this.nextElementSibling;if(fb)fb.style.display='flex'"><div class="cv-fb" style="background:linear-gradient(135deg,hsl(315,70%,38%),hsl(355,72%,52%))"><span>星</span></div></div><div class="g-body"><h3 class="g-name">星图配对</h3><p class="g-blurb">翻牌配对星座，把八片星空依次点亮</p><div class="g-actions"><a class="btn-play" href="games/game-2b2d687e/index.html" data-play="1">开始游戏</a><a class="btn-open" href="games/game-2b2d687e/index.html" target="_blank" rel="noopener">新窗口</a></div></div></article><article class="card"><div class="cv-wrap"><img class="cv" src="covers/game-3e5215b5.jpg" alt="菜园保卫战 封面" onerror="this.style.display='none';var fb=this.nextElementSibling;if(fb)fb.style.display='flex'"><div class="cv-fb" style="background:linear-gradient(135deg,hsl(289,70%,38%),hsl(329,72%,52%))"><span>菜</span></div></div><div class="g-body"><h3 class="g-name">菜园保卫战</h3><p class="g-blurb">敲地鼠护萝卜，金鼠高分，兔子可别打</p><div class="g-actions"><a class="btn-play" href="games/game-3e5215b5/index.html" data-play="1">开始游戏</a><a class="btn-open" href="games/game-3e5215b5/index.html" target="_blank" rel="noopener">新窗口</a></div></div></article><article class="card"><div class="cv-wrap"><img class="cv" src="covers/game-fec045ff.jpg" alt="深海排雷 封面" onerror="this.style.display='none';var fb=this.nextElementSibling;if(fb)fb.style.display='flex'"><div class="cv-fb" style="background:linear-gradient(135deg,hsl(35,70%,38%),hsl(75,72%,52%))"><span>深</span></div></div><div class="g-body"><h3 class="g-name">深海排雷</h3><p class="g-blurb">潜入深海排除水雷，声呐帮你探出 3×3 的雷数</p><div class="g-actions"><a class="btn-play" href="games/game-fec045ff/index.html" data-play="1">开始游戏</a><a class="btn-open" href="games/game-fec045ff/index.html" target="_blank" rel="noopener">新窗口</a></div></div></article><article class="card"><div class="cv-wrap"><img class="cv" src="covers/game-9247b7df.jpg" alt="风景拼图 封面" onerror="this.style.display='none';var fb=this.nextElementSibling;if(fb)fb.style.display='flex'"><div class="cv-fb" style="background:linear-gradient(135deg,hsl(331,70%,38%),hsl(11,72%,52%))"><span>风</span></div></div><div class="g-body"><h3 class="g-name">风景拼图</h3><p class="g-blurb">滑动拼块，还原山湖日出、沙漠星夜与极光雪原</p><div class="g-actions"><a class="btn-play" href="games/game-9247b7df/index.html" data-play="1">开始游戏</a><a class="btn-open" href="games/game-9247b7df/index.html" target="_blank" rel="noopener">新窗口</a></div></div></article><article class="card"><div class="cv-wrap"><img class="cv" src="covers/game-a1ef7ae1.jpg" alt="弹珠花房 封面" onerror="this.style.display='none';var fb=this.nextElementSibling;if(fb)fb.style.display='flex'"><div class="cv-fb" style="background:linear-gradient(135deg,hsl(269,70%,38%),hsl(309,72%,52%))"><span>弹</span></div></div><div class="g-body"><h3 class="g-name">弹珠花房</h3><p class="g-blurb">瞄准发射一串弹珠，砸碎花盆，花坛随你绽放</p><div class="g-actions"><a class="btn-play" href="games/game-a1ef7ae1/index.html" data-play="1">开始游戏</a><a class="btn-open" href="games/game-a1ef7ae1/index.html" target="_blank" rel="noopener">新窗口</a></div></div></article><article class="card"><div class="cv-wrap"><img class="cv" src="covers/game-9680a528.jpg" alt="屋檐上的猫 封面" onerror="this.style.display='none';var fb=this.nextElementSibling;if(fb)fb.style.display='flex'"><div class="cv-fb" style="background:linear-gradient(135deg,hsl(68,70%,38%),hsl(108,72%,52%))"><span>屋</span></div></div><div class="g-body"><h3 class="g-name">屋檐上的猫</h3><p class="g-blurb">在黄昏的屋顶上奔跑跳跃，集小鱼换护盾</p><div class="g-actions"><a class="btn-play" href="games/game-9680a528/index.html" data-play="1">开始游戏</a><a class="btn-open" href="games/game-9680a528/index.html" target="_blank" rel="noopener">新窗口</a></div></div></article><article class="card"><div class="cv-wrap"><img class="cv" src="covers/game-8b581b30.jpg" alt="萤火迷宫 封面" onerror="this.style.display='none';var fb=this.nextElementSibling;if(fb)fb.style.display='flex'"><div class="cv-fb" style="background:linear-gradient(135deg,hsl(259,70%,38%),hsl(299,72%,52%))"><span>萤</span></div></div><div class="g-body"><h3 class="g-name">萤火迷宫</h3><p class="g-blurb">借着狐狸的暖光走迷宫，集齐三把钥匙找到出口</p><div class="g-actions"><a class="btn-play" href="games/game-8b581b30/index.html" data-play="1">开始游戏</a><a class="btn-open" href="games/game-8b581b30/index.html" target="_blank" rel="noopener">新窗口</a></div></div></article><article class="card"><div class="cv-wrap"><img class="cv" src="covers/game-60dadd51.jpg" alt="星落棋盘 封面" onerror="this.style.display='none';var fb=this.nextElementSibling;if(fb)fb.style.display='flex'"><div class="cv-fb" style="background:linear-gradient(135deg,hsl(67,70%,38%),hsl(107,72%,52%))"><span>星</span></div></div><div class="g-body"><h3 class="g-name">星落棋盘</h3><p class="g-blurb">星空棋盘上与星灵对弈，三档难度，悔棋三次</p><div class="g-actions"><a class="btn-play" href="games/game-60dadd51/index.html" data-play="1">开始游戏</a><a class="btn-open" href="games/game-60dadd51/index.html" target="_blank" rel="noopener">新窗口</a></div></div></article></div></section><footer class="ft"><p>© 2026 烟火诗意工作室</p><p class="ft-links"><a href="index.html">首页</a><span>·</span><a href="about.html">关于我们</a></p><p class="ft-note">小游戏持续更新中</p></footer><div id="ov" role="dialog" aria-modal="true" aria-label="游戏试玩"><div class="ov-bar"><span id="ov-tt"></span><a id="ov-open" href="#" target="_blank" rel="noopener">新窗口打开</a><button id="ov-close" type="button" aria-label="关闭">×</button></div><iframe id="ov-fr" title="游戏窗口"></iframe></div>
+<script>(function(){var ov=document.getElementById('ov'),fr=document.getElementById('ov-fr'),tt=document.getElementById('ov-tt');function open(u,n){tt.textContent=n;fr.src=u;ov.style.display='flex';document.documentElement.style.overflow='hidden';}function close(){ov.style.display='none';fr.src='about:blank';document.documentElement.style.overflow='';}Array.prototype.forEach.call(document.querySelectorAll('[data-play]'),function(a){a.addEventListener('click',function(e){e.preventDefault();open(a.getAttribute('href'),a.closest('.card').querySelector('.g-name').textContent);});});document.getElementById('ov-close').addEventListener('click',close);document.addEventListener('keydown',function(e){if(e.key==='Escape')close();});})();</script>
+</body>
+</html>
